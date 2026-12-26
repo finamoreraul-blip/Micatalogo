@@ -119,27 +119,27 @@
       </div>
       <div class="max-w-7xl mx-auto px-4 -mt-12 sm:-mt-16 relative z-10">
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-6 shadow-xl border border-slate-200/70 dark:border-slate-800 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-end gap-4 min-w-0">
             <img id="business-logo" src="" alt="Logo del negocio" onerror="handleImageFallback(this, 'logo')" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-4 border-white dark:border-slate-900 shadow-lg bg-slate-100 shrink-0" />
-            <div class="space-y-1">
+            <div class="space-y-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <h1 id="business-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Vértex Urban Wear</h1>
+                <h1 id="business-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight break-words">Vértex Urban Wear</h1>
                 <span id="open-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">
                   <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Abierto
                 </span>
               </div>
-              <p id="business-description" class="text-sm text-slate-600 dark:text-slate-300 max-w-2xl"></p>
+              <p id="business-description" class="text-sm text-slate-600 dark:text-slate-300 max-w-2xl break-words"></p>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400 pt-1">
-                <span id="business-address" class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i> <span></span></span>
-                <span id="business-hours" class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> <span></span></span>
+                <span id="business-address" class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i> <span></span></span>
+                <span id="business-hours" class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 shrink-0"></i> <span></span></span>
               </div>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <a id="header-wa-btn" href="#" target="_blank" rel="noopener" onclick="trackWhatsAppClick()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition">
+          <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0 w-full sm:w-auto">
+            <a id="header-wa-btn" href="#" target="_blank" rel="noopener" onclick="trackWhatsAppClick()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition">
               <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
             </a>
-            <a id="header-ig-btn" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-bold transition">
+            <a id="header-ig-btn" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-bold transition">
               <i data-lucide="instagram" class="w-4 h-4"></i> Instagram
             </a>
           </div>
@@ -161,7 +161,7 @@
 
     <!-- Grilla pública -->
     <main class="max-w-7xl mx-auto w-full px-4 py-5 flex-1">
-      <div id="products-grid" class="grid grid-cols-2 gap-3.5 sm:gap-5"></div>
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5"></div>
       <div id="empty-catalog" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
         <i data-lucide="package-search" class="w-10 h-10 mx-auto text-slate-400 mb-2"></i>
         <p class="font-extrabold text-base">No encontramos productos con ese filtro</p>
@@ -861,7 +861,7 @@
     async function loadSupabaseCatalogBySlugOrOwner() {
       if (!sb) return;
       const params = new URLSearchParams(window.location.search);
-      const slug = params.get('c') || params.get('tienda');
+      const slug = (params.get('c') || params.get('tienda') || '').trim();
 
       let catalogRow = null;
       if (slug) {
@@ -881,8 +881,15 @@
       state.business.name = catalogRow.store_name || state.business.name;
       state.business.slug = catalogRow.slug || state.business.slug;
       state.business.whatsapp = catalogRow.whatsapp || state.business.whatsapp;
+      state.business.description = catalogRow.description ?? state.business.description;
+      state.business.address = catalogRow.address ?? state.business.address;
+      state.business.instagram = catalogRow.instagram ?? state.business.instagram;
+      state.business.hours = catalogRow.hours ?? state.business.hours;
+      state.business.openHour = catalogRow.open_hour ?? state.business.openHour;
+      state.business.closeHour = catalogRow.close_hour ?? state.business.closeHour;
       state.business.logo = catalogRow.logo_url || state.business.logo;
       state.business.cover = catalogRow.banner_url || state.business.cover;
+      state.brandColor = catalogRow.brand_color || state.brandColor;
       state.theme = catalogRow.theme === 'light' ? 'light' : 'dark';
       if (typeof catalogRow.tutorial_enabled === 'boolean') {
         state.tutorial.enabled = catalogRow.tutorial_enabled;
@@ -898,7 +905,7 @@
       }
 
       const { data: prods } = await sb.from('products').select('*').eq('catalog_id', catalogRow.id).order('sort_order', { ascending: true });
-      if (Array.isArray(prods) && prods.length) {
+      if (Array.isArray(prods)) {
         const idToCat = {};
         (cats || []).forEach(c => { idToCat[c.id] = c.name; });
         state.products = prods.map(p => ({
@@ -933,17 +940,36 @@
       }
       if (!sbCatalog) return;
 
-      const { error } = await sb.from('catalogs').update({
+      const payload = {
         store_name: state.business.name,
         slug: state.business.slug,
         whatsapp: state.business.whatsapp,
+        description: state.business.description || '',
+        address: state.business.address || '',
+        instagram: state.business.instagram || '',
+        hours: state.business.hours || '',
+        open_hour: Number(state.business.openHour ?? 9),
+        close_hour: Number(state.business.closeHour ?? 23),
+        brand_color: state.brandColor || '#4f46e5',
         theme: state.theme,
-        logo_url: (state.business.logo || '').startsWith('http') ? state.business.logo : sbCatalog.logo_url || '',
-        banner_url: (state.business.cover || '').startsWith('http') ? state.business.cover : sbCatalog.banner_url || '',
+        logo_url: (state.business.logo || '').startsWith('http') ? state.business.logo : (sbCatalog.logo_url || ''),
+        banner_url: (state.business.cover || '').startsWith('http') ? state.business.cover : (sbCatalog.banner_url || ''),
         tutorial_enabled: Boolean(state.tutorial?.enabled),
-      }).eq('id', sbCatalog.id);
+      };
 
-      if (!error) updateSyncBadge();
+      const { data, error } = await sb
+        .from('catalogs')
+        .update(payload)
+        .eq('id', sbCatalog.id)
+        .select()
+        .maybeSingle();
+
+      if (error) {
+        showToast(`No guardó todo en Supabase: ${error.message}`, 'error');
+        return;
+      }
+      if (data) sbCatalog = data;
+      updateSyncBadge();
     }
 
     async function syncProductToSupabase(productData) {
@@ -1048,6 +1074,7 @@
       applyThemeAndBrand();
       renderColorPresets();
       if (activeAdminTab === 'qr') renderQRPanel();
+      syncCatalogToSupabase();
     }
 
     function renderColorPresets() {
@@ -1425,7 +1452,6 @@
       window.open(getWhatsAppUrl(msg), '_blank', 'noopener');
     }
 
-    // Auth Supabase real (sin demo)
     function switchAuthMode(mode) {
       const isRegister = mode === 'register';
       document.getElementById('auth-login-form').classList.toggle('hidden', isRegister);
@@ -1623,7 +1649,6 @@
         : 'Sin sesión activa en Supabase';
     }
 
-    // CRUD Productos
     function renderAdminProducts() {
       const list = document.getElementById('admin-products-list');
       list.innerHTML = state.products.map((p, idx) => {
@@ -1769,7 +1794,6 @@
       showToast('Producto guardado');
     }
 
-    // Categorías & Negocio
     function renderAdminCategories() {
       const list = document.getElementById('admin-categories-list');
       list.innerHTML = state.categories.map((cat, idx) => `
@@ -1944,7 +1968,6 @@
       showToast('Datos del negocio guardados');
     }
 
-    // Estadísticas
     function renderAdminStats() {
       const s = state.stats || { visits: 0, visitsByDay: {}, whatsappClicks: 0, productViews: {}, productCartAdds: {} };
       const todayViews = (s.visitsByDay && s.visitsByDay[getTodayKey()]) || 0;
@@ -2014,13 +2037,10 @@
       showToast('Estadísticas reiniciadas a 0', 'info');
     }
 
-    // QR
     function getCatalogShareUrl() {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('c', state.business.slug || 'catalogo');
-        return url.toString();
-      } catch (e) { return window.location.href; }
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const slug = encodeURIComponent((state.business.slug || 'catalogo').trim());
+      return `${base}?c=${slug}`;
     }
 
     function buildQRIntoElement(targetEl, size = 220) {
