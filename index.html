@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
@@ -32,6 +31,9 @@
   <!-- QRCode.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     :root {
       --brand-color: #4f46e5;
@@ -54,7 +56,6 @@
     }
     .animate-pop-in { animation: popIn 0.2s ease-out both; }
 
-    /* Banner azul superpuesto de tutorial por sección (fuera del flujo de pestañas) */
     #section-tutorial-overlay {
       position: fixed;
       inset: 0;
@@ -158,7 +159,7 @@
       <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </section>
 
-    <!-- Grilla pública: estrictamente 2 productos por fila en mobile y desktop -->
+    <!-- Grilla pública -->
     <main class="max-w-7xl mx-auto w-full px-4 py-5 flex-1">
       <div id="products-grid" class="grid grid-cols-2 gap-3.5 sm:gap-5"></div>
       <div id="empty-catalog" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
@@ -175,7 +176,7 @@
       </div>
     </footer>
 
-    <!-- Botones flotantes (sin QR en vista pública) -->
+    <!-- Botones flotantes -->
     <div class="fixed bottom-5 right-5 z-30 flex flex-col gap-2.5">
       <button type="button" onclick="shareCatalogPublic()" title="Compartir catálogo" class="w-12 h-12 rounded-full bg-white dark:bg-slate-900 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg flex items-center justify-center hover:scale-105 transition">
         <i data-lucide="share-2" class="w-5 h-5"></i>
@@ -215,15 +216,13 @@
     </div>
   </div>
 
-  <!-- ==================== VISOR TRANSLÚCIDO DE PRODUCTO (UN SOLO BOTÓN X + OBJECT-CONTAIN) ==================== -->
+  <!-- ==================== VISOR TRANSLÚCIDO DE PRODUCTO ==================== -->
   <div id="product-detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target===this)closeProductDetail()">
     <div class="relative bg-slate-950/90 text-white w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl border border-white/15 backdrop-blur-xl animate-pop-in max-h-[92vh] flex flex-col md:grid md:grid-cols-12">
-      <!-- Botón único de cerrar (X) -->
       <button type="button" onclick="closeProductDetail()" aria-label="Cerrar visor" class="absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-slate-900/85 hover:bg-slate-800 text-white border border-white/15 flex items-center justify-center shadow-lg transition">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
 
-      <!-- Columna de foto sin recortes (object-contain) -->
       <div class="md:col-span-7 relative bg-slate-900/95 min-h-[270px] sm:min-h-[390px] flex items-center justify-center p-4 overflow-hidden shrink-0">
         <img id="detail-img" src="" alt="" onerror="handleImageFallback(this, 'product')" class="max-h-[330px] sm:max-h-[460px] w-full object-contain rounded-2xl select-none" />
         <button type="button" id="detail-prev-btn" onclick="stepDetailCarousel(-1)" aria-label="Foto anterior" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/85 transition border border-white/15">
@@ -235,7 +234,6 @@
         <div id="detail-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/60 px-3 py-1.5 rounded-full border border-white/10"></div>
       </div>
 
-      <!-- Columna de detalles con scroll interno suave -->
       <div class="md:col-span-5 p-5 sm:p-6 overflow-y-auto flex flex-col justify-between gap-4 bg-slate-900/85">
         <div class="space-y-3 pr-6 md:pr-0">
           <div class="flex flex-wrap items-center gap-1.5">
@@ -281,7 +279,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL LOGIN / REGISTRO ADMIN ==================== -->
+  <!-- ==================== MODAL LOGIN / REGISTRO ADMIN (SUPABASE AUTH) ==================== -->
   <div id="admin-login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onclick="if(event.target===this)closeAdminLogin()">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-slate-800 animate-pop-in">
       <div class="flex items-center justify-between mb-4">
@@ -291,7 +289,7 @@
           </div>
           <div>
             <h3 class="font-extrabold text-lg leading-none">Panel del Vendedor</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Catálogos Digitales Pro</p>
+            <p class="text-xs text-slate-500 mt-0.5">Acceso con cuenta real</p>
           </div>
         </div>
         <button type="button" onclick="closeAdminLogin()" class="w-8 h-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">
@@ -310,12 +308,12 @@
 
       <form id="auth-login-form" onsubmit="handleAdminLogin(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Usuario</label>
-          <input id="login-user" type="text" required placeholder="admin o tu usuario" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Email</label>
+          <input id="login-user" type="email" required placeholder="tu@email.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
         </div>
         <div>
           <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Contraseña</label>
-          <input id="login-pass" type="password" required placeholder="admin" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <input id="login-pass" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-brand text-white font-bold text-sm hover-brand shadow-lg transition active:scale-95">
           Ingresar al Panel
@@ -324,13 +322,13 @@
 
       <form id="auth-register-form" onsubmit="handleAdminRegister(event)" class="hidden space-y-3">
         <div>
-          <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Nombre del vendedor o negocio</label>
+          <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Nombre del negocio</label>
           <input id="reg-business-name" type="text" required placeholder="Ej: Tienda Norte" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Usuario (mín. 4)</label>
-            <input id="reg-user" type="text" required minlength="4" placeholder="ej: tiendanorte" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Email</label>
+            <input id="reg-user" type="email" required placeholder="vendedor@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">WhatsApp (opcional)</label>
@@ -339,12 +337,12 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Contraseña (mín. 4)</label>
-            <input id="reg-pass" type="password" required minlength="4" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Contraseña (mín. 6)</label>
+            <input id="reg-pass" type="password" required minlength="6" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">Confirmar contraseña</label>
-            <input id="reg-pass-confirm" type="password" required minlength="4" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <input id="reg-pass-confirm" type="password" required minlength="6" placeholder="••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
           </div>
         </div>
         <p id="reg-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/50 px-3 py-2 rounded-xl"></p>
@@ -352,13 +350,6 @@
           Crear cuenta y entrar
         </button>
       </form>
-
-      <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-        <span id="demo-creds-hint" class="text-[11px] text-slate-500">Demo: <strong>admin / admin</strong></span>
-        <button type="button" onclick="quickDemoAdminLogin()" class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60 text-xs font-extrabold hover:bg-amber-100 transition">
-          Acceso demo rápido
-        </button>
-      </div>
     </div>
   </div>
 
@@ -372,7 +363,7 @@
           </div>
           <div class="min-w-0">
             <h1 class="font-extrabold text-sm sm:text-base truncate">Panel de Administración</h1>
-            <p class="text-[11px] text-slate-500 truncate">Guardado local (localStorage)</p>
+            <p id="admin-sync-status" class="text-[11px] text-slate-500 truncate">Supabase conectado</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -397,7 +388,6 @@
     </header>
 
     <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1">
-      <!-- Productos -->
       <section id="tab-products" class="admin-tab-content space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -411,7 +401,6 @@
         <div id="admin-products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- Categorías -->
       <section id="tab-categories" class="admin-tab-content hidden space-y-4 max-w-2xl">
         <h2 class="text-xl font-extrabold">Categorías</h2>
         <form onsubmit="addCategory(event)" class="flex gap-2">
@@ -421,7 +410,6 @@
         <div id="admin-categories-list" class="space-y-2"></div>
       </section>
 
-      <!-- Diseño / Colores -->
       <section id="tab-design" class="admin-tab-content hidden max-w-2xl">
         <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-5">
           <h2 class="text-xl font-extrabold">Diseño y colores de marca</h2>
@@ -440,7 +428,6 @@
         </div>
       </section>
 
-      <!-- Datos del negocio -->
       <section id="tab-business" class="admin-tab-content hidden max-w-3xl">
         <form onsubmit="saveBusinessForm(event)" class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
           <h2 class="text-xl font-extrabold">Datos del negocio</h2>
@@ -514,12 +501,11 @@
         </form>
       </section>
 
-      <!-- Estadísticas reales -->
       <section id="tab-stats" class="admin-tab-content hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-xl font-extrabold">Estadísticas 100% reales</h2>
-            <p class="text-xs text-slate-500">Guardadas en localStorage. Arrancan en 0 sin datos inventados.</p>
+            <h2 class="text-xl font-extrabold">Estadísticas</h2>
+            <p class="text-xs text-slate-500">Métricas locales + eventos enviados a Supabase.</p>
           </div>
           <button type="button" onclick="resetStats()" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 text-xs font-extrabold hover:bg-rose-100 transition">
             Reiniciar estadísticas
@@ -538,7 +524,6 @@
         </div>
       </section>
 
-      <!-- Compartir / Mi QR (exclusivo del panel) -->
       <section id="tab-qr" class="admin-tab-content hidden space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col items-center text-center space-y-4">
@@ -572,27 +557,18 @@
         </div>
       </section>
 
-      <!-- Configuración -->
       <section id="tab-settings" class="admin-tab-content hidden max-w-3xl">
         <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-6">
           <h2 class="text-xl font-extrabold">Configuración del Panel</h2>
 
-          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p class="font-extrabold text-sm">Sesión activa: <span id="active-session-user" class="text-brand">admin</span></p>
-                <p id="active-session-meta" class="text-xs text-slate-500 mt-0.5">Cuenta local en este navegador</p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="toggleSavedUsersBox()" class="px-3.5 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-700 text-xs font-bold hover:opacity-90 transition">
-                  Ver cuentas guardadas (demo)
-                </button>
-                <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 text-xs font-extrabold hover:bg-rose-100 transition">
-                  Cerrar sesión
-                </button>
-              </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-extrabold text-sm">Sesión activa: <span id="active-session-user" class="text-brand">—</span></p>
+              <p id="active-session-meta" class="text-xs text-slate-500 mt-0.5">Autenticación de Supabase</p>
             </div>
-            <div id="saved-users-box" class="hidden pt-2 border-t border-slate-200 dark:border-slate-700 space-y-1.5 text-xs"></div>
+            <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 text-xs font-extrabold hover:bg-rose-100 transition">
+              Cerrar sesión
+            </button>
           </div>
 
           <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-4">
@@ -604,14 +580,6 @@
               Desactivar
             </button>
           </div>
-
-          <form onsubmit="changeDemoPassword(event)" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
-            <p class="font-extrabold text-sm">Cambiar clave demo del panel</p>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="new-demo-pass" type="text" required minlength="3" placeholder="Nueva contraseña (ej: 1234)" class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm" />
-              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white dark:text-slate-900 text-white text-xs font-bold">Guardar clave</button>
-            </div>
-          </form>
 
           <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
             <p class="font-extrabold text-sm">Respaldo JSON del catálogo</p>
@@ -632,7 +600,7 @@
               <i data-lucide="sparkles" class="w-4 h-4 text-brand"></i> Ver tutorial de nuevo
             </button>
             <button type="button" onclick="restoreDemoData()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 hover:text-rose-600 text-xs font-bold transition">
-              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Restaurar demo
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Restaurar plantilla
             </button>
           </div>
         </div>
@@ -665,7 +633,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL CRUD PRODUCTO (HASTA 6 FOTOS) ==================== -->
+  <!-- ==================== MODAL CRUD PRODUCTO ==================== -->
   <div id="product-form-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onclick="if(event.target===this)closeProductModal()">
     <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-pop-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
@@ -734,8 +702,22 @@
   </div>
 
   <script>
+    // ==================== SUPABASE CONFIG ====================
+    const SUPABASE_URL = 'https://zezvlbztkjedpajflmua.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_9QaTKHoL5I3jbUQ8mIcZPg_wK3lb--k';
+    const STORAGE_BUCKET = 'catalog-media';
+
+    const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+        })
+      : null;
+
+    let sbUser = null;
+    let sbCatalog = null;
+    let categoryIdMap = {};
+
     const STORAGE_KEY = 'catalogos_digitales_pro_local_v1';
-    const USERS_STORAGE_KEY = 'cdpro_users_v1';
     const FALLBACK_IMAGES = {
       logo: 'https://placehold.co/200x200/0f172a/ffffff?text=VX',
       cover: 'https://placehold.co/1200x500/0f172a/e2e8f0?text=Vertex+Urban+Wear',
@@ -749,48 +731,13 @@
     }
 
     const SECTION_TUTORIALS = {
-      products: {
-        icon: 'package',
-        title: 'Sección: Productos',
-        desc: 'Acá cargás, editás, duplicás y ordenás tus productos. Podés sumar hasta 6 fotos por producto con carrusel automático.',
-        example: 'Ejemplo: tocá "Nuevo producto", subí fotos desde galería, cargá precio y marcá "En stock".',
-      },
-      categories: {
-        icon: 'tags',
-        title: 'Sección: Categorías',
-        desc: 'Organizá los filtros que ve el cliente en el catálogo. Subí o bajá categorías para destacar lo que más vendés.',
-        example: 'Ejemplo: poné "Ofertas" o "Nuevos" arriba de todo.',
-      },
-      design: {
-        icon: 'palette',
-        title: 'Sección: Diseño / Colores',
-        desc: 'Elegí el color principal de tu marca y alterná entre modo claro u oscuro. Todo se actualiza al instante.',
-        example: 'Ejemplo: probá Esmeralda o Ámbar y revisá cómo cambian botones y acentos.',
-      },
-      business: {
-        icon: 'store',
-        title: 'Sección: Datos del negocio',
-        desc: 'Configurá nombre, logo, portada, WhatsApp, Instagram y horarios. El cartel Abierto/Cerrado se calcula solo.',
-        example: 'Ejemplo: cargá tu WhatsApp con código de país (ej: 5491155550000).',
-      },
-      stats: {
-        icon: 'bar-chart-3',
-        title: 'Sección: Estadísticas',
-        desc: 'Mirá métricas 100% reales de tu catálogo: visitas totales, visitas de hoy, clics en WhatsApp y productos más vistos.',
-        example: 'Ejemplo: usá "Reiniciar estadísticas" antes de lanzar una campaña.',
-      },
-      qr: {
-        icon: 'qr-code',
-        title: 'Sección: Compartir / Mi QR',
-        desc: 'Generá el QR real de tu catálogo, descargalo en PNG o armá un cartel A4 para mostrador.',
-        example: 'Ejemplo: imprimí el cartel A4 y pegalo en la caja o vidriera.',
-      },
-      settings: {
-        icon: 'sliders',
-        title: 'Sección: Configuración',
-        desc: 'Activá o desactivá estos banners de tutorial, cambiá la clave demo, exportá/importá JSON o restaurá la demo.',
-        example: 'Ejemplo: si ya conocés el panel, apagá el tutorial y guardá tu elección.',
-      },
+      products: { icon: 'package', title: 'Sección: Productos', desc: 'Acá cargás, editás, duplicás y ordenás tus productos. Podés sumar hasta 6 fotos por producto con carrusel automático.', example: 'Ejemplo: tocá "Nuevo producto", subí fotos desde galería, cargá precio y marcá "En stock".' },
+      categories: { icon: 'tags', title: 'Sección: Categorías', desc: 'Organizá los filtros que ve el cliente en el catálogo. Subí o bajá categorías para destacar lo que más vendés.', example: 'Ejemplo: poné "Ofertas" o "Nuevos" arriba de todo.' },
+      design: { icon: 'palette', title: 'Sección: Diseño / Colores', desc: 'Elegí el color principal de tu marca y alterná entre modo claro u oscuro. Todo se actualiza al instante.', example: 'Ejemplo: probá Esmeralda o Ámbar y revisá cómo cambian botones y acentos.' },
+      business: { icon: 'store', title: 'Sección: Datos del negocio', desc: 'Configurá nombre, logo, portada, WhatsApp, Instagram y horarios. El cartel Abierto/Cerrado se calcula solo.', example: 'Ejemplo: cargá tu WhatsApp con código de país (ej: 5491155550000).' },
+      stats: { icon: 'bar-chart-3', title: 'Sección: Estadísticas', desc: 'Mirá métricas reales de tu catálogo y eventos enviados a Supabase.', example: 'Ejemplo: usá "Reiniciar estadísticas" antes de lanzar una campaña.' },
+      qr: { icon: 'qr-code', title: 'Sección: Compartir / Mi QR', desc: 'Generá el QR real de tu catálogo, descargalo en PNG o armá un cartel A4 para mostrador.', example: 'Ejemplo: imprimí el cartel A4 y pegalo en la caja o vidriera.' },
+      settings: { icon: 'sliders', title: 'Sección: Configuración', desc: 'Activá o desactivá estos banners de tutorial, exportá/importá JSON o restaurá la plantilla.', example: 'Ejemplo: si ya conocés el panel, apagá el tutorial y guardá tu elección.' },
     };
 
     const COLOR_PRESETS = [
@@ -802,11 +749,9 @@
       { name: 'Violeta', hex: '#7c3aed' },
     ];
 
-    // 12 productos precargados en 4 categorías + Ofertas
     const DEFAULT_STATE = {
       theme: 'light',
       brandColor: '#4f46e5',
-      demoPassword: 'admin',
       business: {
         name: 'Vértex Urban Wear',
         slug: 'vertex-urban',
@@ -822,79 +767,18 @@
       },
       categories: ['Ofertas', 'Remeras', 'Hoodies', 'Pantalones', 'Accesorios'],
       products: [
-        {
-          id: 'p1', name: 'Remera Boxy Heavy 260gsm', category: 'Remeras', price: 34900, comparePrice: 42000,
-          description: 'Algodón peinado pesado, cuello rib 3cm y caída boxy.', isOffer: true, isFeatured: true, inStock: true, isActive: true, badge: 'OFERTA',
-          images: [
-            'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
-            'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80',
-            'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=900&q=80',
-          ],
-        },
-        {
-          id: 'p2', name: 'Longsleeve Grid Archive', category: 'Remeras', price: 41000, comparePrice: 0,
-          description: 'Estampa serigráfica en mangas y espalda.', isOffer: false, isFeatured: false, inStock: true, isActive: true, badge: 'MÁS VENDIDO',
-          images: [
-            'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=900&q=80',
-            'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
-          ],
-        },
-        {
-          id: 'p3', name: 'Remera Pigment Sunset', category: 'Remeras', price: 36500, comparePrice: 0,
-          description: 'Teñido en prenda con efecto desgastado suave.', isOffer: false, isFeatured: false, inStock: true, isActive: true, badge: 'NUEVO',
-          images: ['https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=900&q=80'],
-        },
-        {
-          id: 'p4', name: 'Hoodie Canguro Vintage Wash', category: 'Hoodies', price: 68000, comparePrice: 82000,
-          description: 'Frisa invisible de alto gramaje con lavado artesanal.', isOffer: true, isFeatured: true, inStock: true, isActive: true, badge: 'MÁS VENDIDO',
-          images: [
-            'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80',
-            'https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=900&q=80',
-          ],
-        },
-        {
-          id: 'p5', name: 'Campera Coach Water-Repellent', category: 'Hoodies', price: 96000, comparePrice: 0,
-          description: 'Exterior repelente al agua con forrería respirable.', isOffer: false, isFeatured: true, inStock: true, isActive: true, badge: 'NUEVO',
-          images: ['https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=80'],
-        },
-        {
-          id: 'p6', name: 'Crewneck Fleece Slate', category: 'Hoodies', price: 59000, comparePrice: 0,
-          description: 'Buzo sin capucha con costuras reforzadas.', isOffer: false, isFeatured: false, inStock: false, isActive: true, badge: 'SIN STOCK',
-          images: ['https://images.unsplash.com/photo-1614975059251-992f11792b9f?auto=format&fit=crop&w=900&q=80'],
-        },
-        {
-          id: 'p7', name: 'Cargo Ripstop Utility', category: 'Pantalones', price: 74500, comparePrice: 0,
-          description: 'Bolsillos fuelle, cintura elastizada y ajuste en botamanga.', isOffer: false, isFeatured: true, inStock: true, isActive: true, badge: 'NUEVO',
-          images: [
-            'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=80',
-            'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80',
-          ],
-        },
-        {
-          id: 'p8', name: 'Bermuda Denim Raw Cut', category: 'Pantalones', price: 46000, comparePrice: 54000,
-          description: 'Denim rígido 13oz con corte por encima de la rodilla.', isOffer: true, isFeatured: false, inStock: true, isActive: true, badge: 'OFERTA',
-          images: ['https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=900&q=80'],
-        },
-        {
-          id: 'p9', name: 'Jogger Tech Fleece', category: 'Pantalones', price: 62000, comparePrice: 71000,
-          description: 'Ligero, térmico y con cierres laterales.', isOffer: true, isFeatured: false, inStock: true, isActive: true, badge: 'OFERTA',
-          images: ['https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=900&q=80'],
-        },
-        {
-          id: 'p10', name: 'Gorra 6 Paneles Canvas', category: 'Accesorios', price: 24000, comparePrice: 29000,
-          description: 'Bordado frontal en relieve y hebilla metálica regulable.', isOffer: true, isFeatured: false, inStock: true, isActive: true, badge: 'OFERTA',
-          images: ['https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=900&q=80'],
-        },
-        {
-          id: 'p11', name: 'Medias Rib Pack x3', category: 'Accesorios', price: 18500, comparePrice: 0,
-          description: 'Algodón con spandex y rizo interno.', isOffer: false, isFeatured: false, inStock: true, isActive: true, badge: 'NUEVO',
-          images: ['https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?auto=format&fit=crop&w=900&q=80'],
-        },
-        {
-          id: 'p12', name: 'Crossbody Bag Ripstop', category: 'Accesorios', price: 31500, comparePrice: 38000,
-          description: 'Correa regulable y compartimento interno acolchado.', isOffer: true, isFeatured: false, inStock: true, isActive: true, badge: 'OFERTA',
-          images: ['https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80'],
-        },
+        { id: 'p1', name: 'Remera Boxy Heavy 260gsm', category: 'Remeras', price: 34900, comparePrice: 42000, description: 'Algodón peinado pesado, cuello rib 3cm y caída boxy.', isOffer: true, isFeatured: true, inStock: true, isActive: true, badge: 'OFERTA', images: ['https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80', 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=900&q=80', 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=900&q=80'] },
+        { id: 'p2', name: 'Longsleeve Grid Archive', category: 'Remeras', price: 41000, comparePrice: 0, description: 'Estampa serigráfica en mangas y espalda.', isOffer: false, isFeatured: false, inStock: true, isActive: true, badge: 'MÁS VENDIDO', images: ['https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=900&q=80', 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80'] },
+        { id: 'p3', name: 'Remera Pigment Sunset', category: 'Remeras', price: 36500, comparePrice: 0, description: 'Teñido en prenda con efecto desgastado suave.', isOffer: false, isFeatured: false, inStock: true, isActive: true, badge: 'NUEVO', images: ['https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=900&q=80'] },
+        { id: 'p4', name: 'Hoodie Canguro Vintage Wash', category: 'Hoodies', price: 68000, comparePrice: 82000, description: 'Frisa invisible de alto gramaje con lavado artesanal.', isOffer: true, isFeatured: true, inStock: true, isActive: true, badge: 'MÁS VENDIDO', images: ['https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80', 'https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?auto=format&fit=crop&w=900&q=80'] },
+        { id: 'p5', name: 'Campera Coach Water-Repellent', category: 'Hoodies', price: 96000, comparePrice: 0, description: 'Exterior repelente al agua con forrería respirable.', isOffer: false, isFeatured: true, inStock: true, isActive: true, badge: 'NUEVO', images: ['https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=80'] },
+        { id: 'p6', name: 'Crewneck Fleece Slate', category: 'Hoodies', price: 59000, comparePrice: 0, description: 'Buzo sin capucha con costuras reforzadas.', isOffer: false, isFeatured: false, inStock: false, isActive: true, badge: 'SIN STOCK', images: ['https://images.unsplash.com/photo-1614975059251-992f11792b9f?auto=format&fit=crop&w=900&q=80'] },
+        { id: 'p7', name: 'Cargo Ripstop Utility', category: 'Pantalones', price: 74500, comparePrice: 0, description: 'Bolsillos fuelle, cintura elastizada y ajuste en botamanga.', isOffer: false, isFeatured: true, inStock: true, isActive: true, badge: 'NUEVO', images: ['https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=900&q=80', 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=80'] },
+        { id: 'p8', name: 'Bermuda Denim Raw Cut', category: 'Pantalones', price: 46000, comparePrice: 54000, description: 'Denim rígido 13oz con corte por encima de la rodilla.', isOffer: true, isFeatured: false, inStock: true, isActive: true, badge: 'OFERTA', images: ['https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=900&q=80'] },
+        { id: 'p9', name: 'Jogger Tech Fleece', category: 'Pantalones', price: 62000, comparePrice: 71000, description: 'Ligero, térmico y con cierres laterales.', isOffer: true, isFeatured: false, inStock: true, isActive: true, badge: 'OFERTA', images: ['https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&w=900&q=80'] },
+        { id: 'p10', name: 'Gorra 6 Paneles Canvas', category: 'Accesorios', price: 24000, comparePrice: 29000, description: 'Bordado frontal en relieve y hebilla metálica regulable.', isOffer: true, isFeatured: false, inStock: true, isActive: true, badge: 'OFERTA', images: ['https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=900&q=80'] },
+        { id: 'p11', name: 'Medias Rib Pack x3', category: 'Accesorios', price: 18500, comparePrice: 0, description: 'Algodón con spandex y rizo interno.', isOffer: false, isFeatured: false, inStock: true, isActive: true, badge: 'NUEVO', images: ['https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?auto=format&fit=crop&w=900&q=80'] },
+        { id: 'p12', name: 'Crossbody Bag Ripstop', category: 'Accesorios', price: 31500, comparePrice: 38000, description: 'Correa regulable y compartimento interno acolchado.', isOffer: true, isFeatured: false, inStock: true, isActive: true, badge: 'OFERTA', images: ['https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=80'] },
       ],
       tutorial: { enabled: true },
       stats: { visits: 0, visitsByDay: {}, whatsappClicks: 0, productViews: {}, productCartAdds: {} },
@@ -924,7 +808,7 @@
     let searchQuery = '';
     let cart = [];
     let isAdminLoggedIn = false;
-    let activeAdminUser = 'admin';
+    let activeAdminUser = '';
     let activeAdminTab = 'products';
     let cardSlideIndices = {};
     let detailProductId = null;
@@ -934,6 +818,171 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function updateSyncBadge() {
+      const el = document.getElementById('admin-sync-status');
+      if (!el) return;
+      if (sbUser && sbCatalog) {
+        el.textContent = `Supabase conectado • slug: ${sbCatalog.slug}`;
+      } else if (sbUser) {
+        el.textContent = `Supabase autenticado • ${sbUser.email || ''}`;
+      } else {
+        el.textContent = 'Sin sesión activa';
+      }
+    }
+
+    function isUuid(val) {
+      return typeof val === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
+    }
+
+    async function trackSupabaseEvent(eventType, productId = null, amount = 0) {
+      if (!sb || !sbCatalog?.id) return;
+      try {
+        await sb.rpc('track_catalog_event', {
+          p_catalog_id: sbCatalog.id,
+          p_event_type: eventType,
+          p_product_id: isUuid(productId) ? productId : null,
+          p_amount: Number(amount || 0),
+        });
+      } catch (e) {}
+    }
+
+    async function uploadFileToSupabaseStorage(file, folder = 'products') {
+      if (!sb || !sbUser) return null;
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const path = `catalogs/${sbUser.id}/${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: true });
+      if (error) return null;
+      const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+      return data?.publicUrl || null;
+    }
+
+    async function loadSupabaseCatalogBySlugOrOwner() {
+      if (!sb) return;
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('c') || params.get('tienda');
+
+      let catalogRow = null;
+      if (slug) {
+        const { data } = await sb.from('catalogs').select('*').eq('slug', slug).maybeSingle();
+        catalogRow = data || null;
+      } else if (sbUser) {
+        const { data } = await sb.from('catalogs').select('*').eq('owner_id', sbUser.id).maybeSingle();
+        catalogRow = data || null;
+      }
+
+      if (!catalogRow) {
+        updateSyncBadge();
+        return;
+      }
+
+      sbCatalog = catalogRow;
+      state.business.name = catalogRow.store_name || state.business.name;
+      state.business.slug = catalogRow.slug || state.business.slug;
+      state.business.whatsapp = catalogRow.whatsapp || state.business.whatsapp;
+      state.business.logo = catalogRow.logo_url || state.business.logo;
+      state.business.cover = catalogRow.banner_url || state.business.cover;
+      state.theme = catalogRow.theme === 'light' ? 'light' : 'dark';
+      if (typeof catalogRow.tutorial_enabled === 'boolean') {
+        state.tutorial.enabled = catalogRow.tutorial_enabled;
+      }
+
+      const { data: cats } = await sb.from('categories').select('*').eq('catalog_id', catalogRow.id).order('sort_order', { ascending: true });
+      categoryIdMap = {};
+      if (Array.isArray(cats) && cats.length) {
+        state.categories = cats.map(c => {
+          categoryIdMap[c.name] = c.id;
+          return c.name;
+        });
+      }
+
+      const { data: prods } = await sb.from('products').select('*').eq('catalog_id', catalogRow.id).order('sort_order', { ascending: true });
+      if (Array.isArray(prods) && prods.length) {
+        const idToCat = {};
+        (cats || []).forEach(c => { idToCat[c.id] = c.name; });
+        state.products = prods.map(p => ({
+          id: p.id,
+          name: p.name,
+          category: idToCat[p.category_id] || state.categories[0] || 'General',
+          price: Number(p.price || 0),
+          comparePrice: Number(p.offer_price || 0),
+          description: p.description || '',
+          images: Array.isArray(p.images) && p.images.length ? p.images : [FALLBACK_IMAGES.product],
+          isOffer: Boolean(p.offer_price && Number(p.offer_price) > 0),
+          isFeatured: false,
+          inStock: true,
+          isActive: true,
+          badge: p.offer_price ? 'OFERTA' : '',
+        }));
+      }
+
+      saveState();
+      applyThemeAndBrand();
+      renderPublicHeader();
+      renderCategoryPills();
+      renderProductsGrid();
+      updateSyncBadge();
+    }
+
+    async function syncCatalogToSupabase() {
+      if (!sb || !sbUser) return;
+      if (!sbCatalog) {
+        const { data } = await sb.from('catalogs').select('*').eq('owner_id', sbUser.id).maybeSingle();
+        sbCatalog = data || null;
+      }
+      if (!sbCatalog) return;
+
+      const { error } = await sb.from('catalogs').update({
+        store_name: state.business.name,
+        slug: state.business.slug,
+        whatsapp: state.business.whatsapp,
+        theme: state.theme,
+        logo_url: (state.business.logo || '').startsWith('http') ? state.business.logo : sbCatalog.logo_url || '',
+        banner_url: (state.business.cover || '').startsWith('http') ? state.business.cover : sbCatalog.banner_url || '',
+        tutorial_enabled: Boolean(state.tutorial?.enabled),
+      }).eq('id', sbCatalog.id);
+
+      if (!error) updateSyncBadge();
+    }
+
+    async function syncProductToSupabase(productData) {
+      if (!sb || !sbUser || !sbCatalog) return;
+      let categoryId = categoryIdMap[productData.category] || null;
+      if (!categoryId && productData.category) {
+        const { data: catRow } = await sb
+          .from('categories')
+          .upsert({ catalog_id: sbCatalog.id, name: productData.category, sort_order: state.categories.indexOf(productData.category) }, { onConflict: 'catalog_id,name' })
+          .select()
+          .maybeSingle();
+        if (catRow) {
+          categoryId = catRow.id;
+          categoryIdMap[productData.category] = catRow.id;
+        }
+      }
+
+      const payload = {
+        catalog_id: sbCatalog.id,
+        category_id: categoryId,
+        name: productData.name,
+        price: Number(productData.price || 0),
+        offer_price: productData.isOffer && productData.comparePrice ? Number(productData.comparePrice) : null,
+        description: productData.description || '',
+        images: (productData.images || []).filter(u => typeof u === 'string' && u.startsWith('http')),
+      };
+
+      if (isUuid(productData.id)) {
+        await sb.from('products').update(payload).eq('id', productData.id).eq('catalog_id', sbCatalog.id);
+      } else {
+        const { data: inserted } = await sb.from('products').insert(payload).select().maybeSingle();
+        if (inserted?.id) {
+          const idx = state.products.findIndex(x => x.id === productData.id);
+          if (idx >= 0) {
+            state.products[idx].id = inserted.id;
+            saveState();
+          }
+        }
+      }
     }
 
     function formatARS(amount) {
@@ -990,6 +1039,7 @@
       applyThemeAndBrand();
       renderColorPresets();
       refreshIcons();
+      syncCatalogToSupabase();
     }
 
     function setBrandColor(hex) {
@@ -1023,9 +1073,10 @@
       return text ? `${base}?text=${encodeURIComponent(text)}` : base;
     }
 
-    function trackWhatsAppClick() {
+    function trackWhatsAppClick(amount = 0) {
       state.stats.whatsappClicks = (state.stats.whatsappClicks || 0) + 1;
       saveState();
+      trackSupabaseEvent('whatsapp_order', null, amount);
     }
 
     function renderPublicHeader() {
@@ -1055,16 +1106,14 @@
     }
 
     function shareCatalogPublic() {
-      const url = getCatalogShareUrl();
-      copyTextFallback(url);
+      copyTextFallback(getCatalogShareUrl());
       showToast('Link del catálogo copiado');
     }
 
     function shareCatalogWhatsApp() {
-      trackWhatsAppClick();
+      trackWhatsAppClick(0);
       const url = getCatalogShareUrl();
-      const text = `Mirá el catálogo digital de ${state.business.name}: ${url}`;
-      window.open(getWhatsAppUrl(text), '_blank', 'noopener');
+      window.open(getWhatsAppUrl(`Mirá el catálogo digital de ${state.business.name}: ${url}`), '_blank', 'noopener');
     }
 
     function renderCategoryPills() {
@@ -1198,7 +1247,6 @@
       if (changed) renderProductsGrid();
     }, 3500);
 
-    // Visor / Lightbox translúcido (object-contain, sin recortes, un solo botón X)
     function openProductDetail(id) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
@@ -1208,6 +1256,7 @@
       state.stats.productViews = state.stats.productViews || {};
       state.stats.productViews[id] = (state.stats.productViews[id] || 0) + 1;
       saveState();
+      trackSupabaseEvent('product_view', id, 0);
       renderProductDetailModal();
       document.getElementById('product-detail-modal').classList.remove('hidden');
       refreshIcons();
@@ -1289,13 +1338,12 @@
 
       const waBtn = document.getElementById('detail-wa-btn');
       waBtn.onclick = () => {
-        trackWhatsAppClick();
+        trackWhatsAppClick(Number(p.price || 0) * detailQty);
         const msg = `Hola ${state.business.name}! Quisiera consultar por ${detailQty}x ${p.name} (${formatARS(p.price)}).`;
         window.open(getWhatsAppUrl(msg), '_blank', 'noopener');
       };
     }
 
-    // Carrito y WhatsApp
     function addToCart(id, qty = 1) {
       const p = state.products.find(x => x.id === id);
       if (!p || !p.inStock) return;
@@ -1305,6 +1353,7 @@
       state.stats.productCartAdds = state.stats.productCartAdds || {};
       state.stats.productCartAdds[id] = (state.stats.productCartAdds[id] || 0) + qty;
       saveState();
+      trackSupabaseEvent('add_cart', id, Number(p.price || 0) * qty);
       updateCartUI();
       showToast(`Agregado: ${p.name} (x${qty})`);
     }
@@ -1361,54 +1410,22 @@
 
     function sendCartToWhatsApp() {
       if (!cart.length) { showToast('Agregá productos antes de enviar', 'info'); return; }
-      trackWhatsAppClick();
       const lines = cart.map(i => `• ${i.qty}x ${i.name} — ${formatARS(i.price * i.qty)}`);
-      const total = cart.reduce((acc, i) => acc + i.qty * Number(itemPrice(i)), 0);
+      const total = cart.reduce((acc, i) => acc + i.qty * Number(i.price || 0), 0);
+      trackWhatsAppClick(total);
       const msg = `Hola ${state.business.name}! Quiero hacer este pedido:\n${lines.join('\n')}\n\nSubtotal estimado: ${formatARS(total)}`;
       window.open(getWhatsAppUrl(msg), '_blank', 'noopener');
-    }
-
-    function itemPrice(item) {
-      return Number(item?.price || 0);
     }
 
     function orderSingleWhatsApp(id) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
-      trackWhatsAppClick();
+      trackWhatsAppClick(Number(p.price || 0));
       const msg = `Hola ${state.business.name}! Me interesa: ${p.name} (${formatARS(p.price)}).`;
       window.open(getWhatsAppUrl(msg), '_blank', 'noopener');
     }
 
-    // Admin login, registro & vistas
-    function hashPasswordSimple(str) {
-      const input = String(str || '');
-      let h1 = 0x811c9dc5;
-      let h2 = 0x01000193;
-      for (let i = 0; i < input.length; i++) {
-        const ch = input.charCodeAt(i);
-        h1 ^= ch;
-        h1 = Math.imul(h1, 0x01000193);
-        h2 ^= ch + i;
-        h2 = Math.imul(h2, 0x85ebca6b);
-      }
-      return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`;
-    }
-
-    function loadSavedUsers() {
-      try {
-        const raw = localStorage.getItem(USERS_STORAGE_KEY);
-        const list = raw ? JSON.parse(raw) : [];
-        return Array.isArray(list) ? list : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveUsersList(users) {
-      try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users)); } catch (e) {}
-    }
-
+    // Auth Supabase real (sin demo)
     function switchAuthMode(mode) {
       const isRegister = mode === 'register';
       document.getElementById('auth-login-form').classList.toggle('hidden', isRegister);
@@ -1429,9 +1446,7 @@
     }
 
     function openAdminModal() {
-      if (isAdminLoggedIn) { showAdminView(); return; }
-      const pass = state.demoPassword || 'admin';
-      document.getElementById('demo-creds-hint').innerHTML = `Demo: <strong>admin / ${pass}</strong>`;
+      if (sbUser && isAdminLoggedIn) { showAdminView(); return; }
       switchAuthMode('login');
       document.getElementById('admin-login-modal').classList.remove('hidden');
       refreshIcons();
@@ -1441,96 +1456,76 @@
       document.getElementById('admin-login-modal').classList.add('hidden');
     }
 
-    function quickDemoAdminLogin() {
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-user').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value.trim();
+
+      if (!sb) {
+        showToast('No hay conexión con Supabase', 'error');
+        return;
+      }
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+      if (error || !data?.user) {
+        showToast(error?.message || 'Credenciales inválidas', 'error');
+        return;
+      }
+
+      sbUser = data.user;
       isAdminLoggedIn = true;
-      activeAdminUser = 'admin';
+      activeAdminUser = data.user.email || email;
+      await loadSupabaseCatalogBySlugOrOwner();
       closeAdminLogin();
       showAdminView();
-      showToast('Acceso demo activado');
+      showToast('Sesión iniciada');
     }
 
-    function handleAdminLogin(e) {
-      e.preventDefault();
-      const user = document.getElementById('login-user').value.trim().toLowerCase();
-      const pass = document.getElementById('login-pass').value.trim();
-      const demoPass = state.demoPassword || 'admin';
-
-      if (user === 'admin' && pass === demoPass) {
-        isAdminLoggedIn = true;
-        activeAdminUser = 'admin';
-        closeAdminLogin();
-        showAdminView();
-        showToast('Bienvenido, admin');
-        return;
-      }
-
-      const users = loadSavedUsers();
-      const matched = users.find(u => (u.username || '').toLowerCase() === user && u.passwordHash === hashPasswordSimple(pass));
-      if (matched) {
-        isAdminLoggedIn = true;
-        activeAdminUser = matched.username;
-        closeAdminLogin();
-        showAdminView();
-        showToast(`Bienvenido, ${matched.businessName || matched.username}`);
-        return;
-      }
-
-      showToast('Usuario o contraseña incorrectos', 'error');
-    }
-
-    function handleAdminRegister(e) {
+    async function handleAdminRegister(e) {
       e.preventDefault();
       const businessName = document.getElementById('reg-business-name').value.trim();
-      const username = document.getElementById('reg-user').value.trim().toLowerCase();
+      const email = document.getElementById('reg-user').value.trim().toLowerCase();
       const pass = document.getElementById('reg-pass').value;
       const passConfirm = document.getElementById('reg-pass-confirm').value;
       const whatsapp = document.getElementById('reg-whatsapp').value.trim();
 
-      if (!username || username.length < 4) { setRegisterError('El usuario debe tener al menos 4 caracteres.'); return; }
-      if (username === 'admin') { setRegisterError('El usuario "admin" está reservado para la demo.'); return; }
-      if (pass.length < 4) { setRegisterError('La contraseña debe tener al menos 4 caracteres.'); return; }
+      if (!sb) { setRegisterError('No hay conexión con Supabase.'); return; }
+      if (!email || !email.includes('@')) { setRegisterError('Ingresá un email válido.'); return; }
+      if (pass.length < 6) { setRegisterError('La contraseña debe tener al menos 6 caracteres.'); return; }
       if (pass !== passConfirm) { setRegisterError('Las contraseñas no coinciden.'); return; }
 
-      const users = loadSavedUsers();
-      if (users.some(u => (u.username || '').toLowerCase() === username)) {
-        setRegisterError('Ese usuario ya está registrado en este navegador.');
+      const { data, error } = await sb.auth.signUp({ email, password: pass });
+      if (error) { setRegisterError(error.message); return; }
+
+      if (data?.user && data?.session) {
+        sbUser = data.user;
+        const cleanWa = whatsapp.replace(/\D/g, '') || state.business.whatsapp;
+        await sb.from('catalogs').update({
+          store_name: businessName || 'Mi Tienda',
+          whatsapp: cleanWa,
+        }).eq('owner_id', data.user.id);
+        await loadSupabaseCatalogBySlugOrOwner();
+        isAdminLoggedIn = true;
+        activeAdminUser = email;
+        document.getElementById('auth-register-form').reset();
+        closeAdminLogin();
+        showAdminView();
+        showToast('Cuenta creada');
         return;
       }
 
-      const newUser = {
-        username,
-        businessName: businessName || state.business.name,
-        whatsapp: whatsapp || '',
-        passwordHash: hashPasswordSimple(pass),
-        createdAt: new Date().toISOString().slice(0, 10),
-      };
-      users.push(newUser);
-      saveUsersList(users);
-
-      if (businessName) {
-        state.business.name = businessName;
-        state.business.slug = businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || state.business.slug;
-      }
-      if (whatsapp) {
-        state.business.whatsapp = whatsapp.replace(/\D/g, '') || state.business.whatsapp;
-      }
-      saveState();
-      applyThemeAndBrand();
-      renderPublicHeader();
-
-      isAdminLoggedIn = true;
-      activeAdminUser = username;
-      document.getElementById('auth-register-form').reset();
-      closeAdminLogin();
-      showAdminView();
-      showToast(`¡Cuenta creada! Bienvenido, ${businessName || username}`);
+      setRegisterError('Cuenta creada. Revisá tu correo para confirmar y luego iniciá sesión.');
     }
 
-    function logoutAdmin() {
+    async function logoutAdmin() {
+      if (sb && sbUser) {
+        try { await sb.auth.signOut(); } catch (e) {}
+      }
+      sbUser = null;
+      sbCatalog = null;
       isAdminLoggedIn = false;
-      activeAdminUser = 'admin';
-      const box = document.getElementById('saved-users-box');
-      if (box) box.classList.add('hidden');
+      activeAdminUser = '';
+      updateSyncBadge();
       exitAdminToCatalog();
       showToast('Sesión cerrada', 'info');
     }
@@ -1548,6 +1543,7 @@
     function showAdminView() {
       document.getElementById('public-view').classList.add('hidden');
       document.getElementById('admin-view').classList.remove('hidden');
+      updateSyncBadge();
       populateBusinessForm();
       renderColorPresets();
       switchAdminTab(activeAdminTab || 'products');
@@ -1605,6 +1601,7 @@
       state.tutorial.enabled = !state.tutorial.enabled;
       saveState();
       updateSettingsUI();
+      syncCatalogToSupabase();
       if (!state.tutorial.enabled) dismissSectionTutorial();
       showToast(state.tutorial.enabled ? 'Tutorial ACTIVADO' : 'Tutorial DESACTIVADO', 'info');
     }
@@ -1620,37 +1617,10 @@
       const enabled = Boolean(state.tutorial?.enabled);
       document.getElementById('tutorial-status-label').textContent = enabled ? 'ACTIVADO' : 'DESACTIVADO';
       document.getElementById('tutorial-toggle-btn').textContent = enabled ? 'Desactivar' : 'Activar';
-      document.getElementById('active-session-user').textContent = activeAdminUser || 'admin';
-      const users = loadSavedUsers();
-      const current = users.find(u => u.username === activeAdminUser);
-      document.getElementById('active-session-meta').textContent = current
-        ? `Negocio: ${current.businessName || state.business.name} • Alta: ${current.createdAt || 'local'}`
-        : `Cuenta demo local • ${users.length} ${users.length === 1 ? 'cuenta registrada' : 'cuentas registradas'}`;
-    }
-
-    function toggleSavedUsersBox() {
-      const box = document.getElementById('saved-users-box');
-      if (!box) return;
-      const willShow = box.classList.contains('hidden');
-      if (!willShow) { box.classList.add('hidden'); return; }
-      const users = loadSavedUsers();
-      const rows = [
-        `<div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><span class="font-extrabold">admin</span><span class="text-slate-500">Demo • ${state.business.name}</span></div>`,
-        ...users.map(u => `<div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><span class="font-extrabold">${u.username}</span><span class="text-slate-500">${u.businessName || 'Vendedor'} • ${u.createdAt || ''}</span></div>`),
-      ];
-      box.innerHTML = rows.join('');
-      box.classList.remove('hidden');
-    }
-
-    function changeDemoPassword(e) {
-      e.preventDefault();
-      const input = document.getElementById('new-demo-pass');
-      const val = (input.value || '').trim();
-      if (val.length < 3) return;
-      state.demoPassword = val;
-      saveState();
-      input.value = '';
-      showToast('Clave demo actualizada');
+      document.getElementById('active-session-user').textContent = activeAdminUser || '—';
+      document.getElementById('active-session-meta').textContent = sbUser
+        ? `Supabase Auth activo (${sbUser.email})`
+        : 'Sin sesión activa en Supabase';
     }
 
     // CRUD Productos
@@ -1698,9 +1668,12 @@
       showToast('Producto duplicado');
     }
 
-    function deleteProduct(id) {
+    async function deleteProduct(id) {
       state.products = state.products.filter(x => x.id !== id);
       saveState();
+      if (sb && sbUser && sbCatalog && isUuid(id)) {
+        await sb.from('products').delete().eq('id', id).eq('catalog_id', sbCatalog.id);
+      }
       renderAdminProducts();
       showToast('Producto eliminado', 'info');
     }
@@ -1766,7 +1739,7 @@
       document.getElementById('prod-photos-list').appendChild(div);
     }
 
-    function saveProductForm(e) {
+    async function saveProductForm(e) {
       e.preventDefault();
       const id = document.getElementById('prod-id').value || ('p_' + Date.now());
       const urls = Array.from(document.querySelectorAll('#prod-photos-list .prod-photo-url')).map(el => el.value.trim()).filter(Boolean).slice(0, 6);
@@ -1790,6 +1763,7 @@
       if (idx >= 0) state.products[idx] = productData;
       else state.products.unshift(productData);
       saveState();
+      await syncProductToSupabase(productData);
       closeProductModal();
       renderAdminProducts();
       showToast('Producto guardado');
@@ -1821,7 +1795,7 @@
       showToast('Categoría actualizada');
     }
 
-    function addCategory(e) {
+    async function addCategory(e) {
       e.preventDefault();
       const input = document.getElementById('new-category-input');
       const val = input.value.trim();
@@ -1829,6 +1803,10 @@
       state.categories.push(val);
       input.value = '';
       saveState();
+      if (sb && sbUser && sbCatalog) {
+        const { data } = await sb.from('categories').upsert({ catalog_id: sbCatalog.id, name: val, sort_order: state.categories.length }, { onConflict: 'catalog_id,name' }).select().maybeSingle();
+        if (data?.id) categoryIdMap[val] = data.id;
+      }
       renderAdminCategories();
       showToast('Categoría agregada');
     }
@@ -1873,10 +1851,7 @@
 
     function compressImageFile(file, maxWidth = 900, quality = 0.78) {
       return new Promise((resolve, reject) => {
-        if (!file || !file.type.startsWith('image/')) {
-          reject(new Error('Archivo no válido'));
-          return;
-        }
+        if (!file || !file.type.startsWith('image/')) { reject(new Error('Archivo no válido')); return; }
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Error al leer imagen'));
         reader.onload = () => {
@@ -1906,11 +1881,12 @@
       if (!file) return;
       try {
         const isLogo = kind === 'logo';
-        const dataUrl = await compressImageFile(file, isLogo ? 400 : 900, 0.78);
+        const uploadedUrl = await uploadFileToSupabaseStorage(file, isLogo ? 'logos' : 'covers');
+        const finalSrc = uploadedUrl || await compressImageFile(file, isLogo ? 400 : 900, 0.78);
         const input = document.getElementById(isLogo ? 'biz-logo' : 'biz-cover');
-        if (input) input.value = dataUrl;
-        syncBusinessPreview(kind, dataUrl);
-        showToast(isLogo ? 'Logo cargado desde galería' : 'Portada cargada desde galería');
+        if (input) input.value = finalSrc;
+        syncBusinessPreview(kind, finalSrc);
+        showToast(uploadedUrl ? 'Imagen subida a Supabase Storage' : 'Imagen cargada en modo local');
       } catch (err) {
         showToast('No se pudo procesar la imagen', 'error');
       } finally {
@@ -1931,18 +1907,21 @@
       }
       const selected = files.slice(0, remainingSlots);
       try {
-        const compressed = await Promise.all(selected.map(f => compressImageFile(f, 900, 0.78)));
-        const merged = [...currentUrls, ...compressed].slice(0, 6);
+        const processed = await Promise.all(selected.map(async (f) => {
+          const uploaded = await uploadFileToSupabaseStorage(f, 'products');
+          return uploaded || await compressImageFile(f, 900, 0.78);
+        }));
+        const merged = [...currentUrls, ...processed].slice(0, 6);
         renderPhotoInputs(merged);
-        showToast(`${compressed.length} ${compressed.length === 1 ? 'foto subida' : 'fotos subidas'} desde galería`);
+        showToast(`${processed.length} ${processed.length === 1 ? 'foto subida' : 'fotos subidas'}`);
       } catch (err) {
-        showToast('Error al comprimir alguna foto', 'error');
+        showToast('Error al procesar alguna foto', 'error');
       } finally {
         event.target.value = '';
       }
     }
 
-    function saveBusinessForm(e) {
+    async function saveBusinessForm(e) {
       e.preventDefault();
       state.business = {
         ...state.business,
@@ -1959,22 +1938,19 @@
         description: document.getElementById('biz-desc').value.trim(),
       };
       saveState();
+      await syncCatalogToSupabase();
       applyThemeAndBrand();
       renderPublicHeader();
       showToast('Datos del negocio guardados');
     }
 
-    // Estadísticas reales
+    // Estadísticas
     function renderAdminStats() {
       const s = state.stats || { visits: 0, visitsByDay: {}, whatsappClicks: 0, productViews: {}, productCartAdds: {} };
       const todayViews = (s.visitsByDay && s.visitsByDay[getTodayKey()]) || 0;
       const activeProductsCount = state.products.filter(p => p.isActive !== false).length;
 
-      let topViewed = 'Sin datos';
-      let topViewedCount = 0;
-      let topOrdered = 'Sin datos';
-      let topOrderedCount = 0;
-
+      let topViewed = 'Sin datos', topViewedCount = 0, topOrdered = 'Sin datos', topOrderedCount = 0;
       state.products.forEach(p => {
         const v = (s.productViews && s.productViews[p.id]) || 0;
         const a = (s.productCartAdds && s.productCartAdds[p.id]) || 0;
@@ -2038,15 +2014,13 @@
       showToast('Estadísticas reiniciadas a 0', 'info');
     }
 
-    // QR real (exclusivo del panel)
+    // QR
     function getCatalogShareUrl() {
       try {
         const url = new URL(window.location.href);
-        url.searchParams.set('tienda', state.business.slug || 'catalogo');
+        url.searchParams.set('c', state.business.slug || 'catalogo');
         return url.toString();
-      } catch (e) {
-        return window.location.href;
-      }
+      } catch (e) { return window.location.href; }
     }
 
     function buildQRIntoElement(targetEl, size = 220) {
@@ -2054,43 +2028,20 @@
       targetEl.innerHTML = '';
       const url = getCatalogShareUrl();
       const color = state.brandColor || '#0f172a';
-
       if (window.QRCode) {
         try {
-          new window.QRCode(targetEl, {
-            text: url,
-            width: size,
-            height: size,
-            colorDark: color,
-            colorLight: '#ffffff',
-            correctLevel: window.QRCode.CorrectLevel.H,
-          });
+          new window.QRCode(targetEl, { text: url, width: size, height: size, colorDark: color, colorLight: '#ffffff', correctLevel: window.QRCode.CorrectLevel.H });
           appendOptionalLogoToQR(targetEl, size);
           return;
         } catch (e) {}
       }
-
       const canvas = document.createElement('canvas');
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, size, size);
-      ctx.fillStyle = color;
-      const cells = 21;
-      const cell = Math.floor(size / cells);
-      let hash = 0;
-      for (let i = 0; i < url.length; i++) hash = ((hash << 5) - hash + url.charCodeAt(i)) | 0;
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          const isFinder = (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
-          if (isFinder || (((hash + r * 31 + c * 17) & 3) === 0)) {
-            ctx.fillRect(c * cell, r * cell, cell - 1, cell - 1);
-          }
-        }
-      }
       targetEl.appendChild(canvas);
-      appendOptionalLogoToQR(targetEl, size);
     }
 
     function appendOptionalLogoToQR(targetEl, size) {
@@ -2112,8 +2063,7 @@
     }
 
     function renderQRPanel() {
-      const url = getCatalogShareUrl();
-      document.getElementById('qr-link-display').value = url;
+      document.getElementById('qr-link-display').value = getCatalogShareUrl();
       document.getElementById('poster-name').textContent = state.business.name;
       document.getElementById('poster-logo').src = state.business.logo || FALLBACK_IMAGES.logo;
       buildQRIntoElement(document.getElementById('qr-canvas-container'), 220);
@@ -2133,8 +2083,7 @@
       const img = container.querySelector('img');
       if (img && img.complete) {
         const c = document.createElement('canvas');
-        c.width = 600;
-        c.height = 600;
+        c.width = 600; c.height = 600;
         c.getContext('2d').drawImage(img, 0, 0, 600, 600);
         return c;
       }
@@ -2146,11 +2095,9 @@
       if (!src) { showToast('No se pudo generar el PNG del QR', 'error'); return; }
       const out = document.createElement('canvas');
       const pad = 64;
-      out.width = 800 + pad * 2;
-      out.height = 800 + pad * 2;
+      out.width = 800 + pad * 2; out.height = 800 + pad * 2;
       const ctx = out.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(src, pad, pad, 800, 800);
       const link = document.createElement('a');
@@ -2163,38 +2110,17 @@
     function downloadPrintablePoster() {
       const src = getQRSrcCanvas();
       const canvas = document.createElement('canvas');
-      canvas.width = 1240;
-      canvas.height = 1754;
+      canvas.width = 1240; canvas.height = 1754;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = state.brandColor || '#4f46e5';
-      ctx.fillRect(0, 0, canvas.width, 40);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '800 68px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = state.brandColor || '#4f46e5'; ctx.fillRect(0, 0, canvas.width, 40);
+      ctx.fillStyle = '#0f172a'; ctx.font = '800 68px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(state.business.name || 'Catálogo Digital', canvas.width / 2, 220);
-      ctx.fillStyle = '#475569';
-      ctx.font = '700 38px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#475569'; ctx.font = '700 38px "Plus Jakarta Sans", sans-serif';
       ctx.fillText('Escaneá y mirá nuestro catálogo', canvas.width / 2, 310);
-
-      const qrSize = 720;
-      const qrX = (canvas.width - qrSize) / 2;
-      const qrY = 420;
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(qrX - 36, qrY - 36, qrSize + 72, qrSize + 72);
-      if (src) {
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(src, qrX, qrY, qrSize, qrSize);
-      }
-      ctx.fillStyle = '#0f172a';
-      ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('Pedí directo por WhatsApp • Sin registro', canvas.width / 2, 1340);
-      ctx.fillStyle = '#64748b';
-      ctx.font = '500 24px monospace';
-      ctx.fillText(getCatalogShareUrl().slice(0, 64), canvas.width / 2, 1410);
-
+      const qrSize = 720, qrX = (canvas.width - qrSize) / 2, qrY = 420;
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 6; ctx.strokeRect(qrX - 36, qrY - 36, qrSize + 72, qrSize + 72);
+      if (src) { ctx.imageSmoothingEnabled = false; ctx.drawImage(src, qrX, qrY, qrSize, qrSize); }
       const link = document.createElement('a');
       link.download = `cartel-qr-${state.business.slug || 'catalogo'}.png`;
       link.href = canvas.toDataURL('image/png');
@@ -2202,7 +2128,6 @@
       showToast('Cartel A4 descargado');
     }
 
-    // Exportar / Importar JSON y Reset
     function exportCatalogJson() {
       try {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -2213,9 +2138,7 @@
         link.click();
         URL.revokeObjectURL(url);
         showToast('Respaldo JSON exportado');
-      } catch (e) {
-        showToast('No se pudo exportar el JSON', 'error');
-      }
+      } catch (e) { showToast('No se pudo exportar el JSON', 'error'); }
     }
 
     function importCatalogJson(event) {
@@ -2229,14 +2152,7 @@
             showToast('JSON inválido: falta el arreglo de productos', 'error');
             return;
           }
-          state = {
-            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-            ...parsed,
-            business: { ...DEFAULT_STATE.business, ...(parsed.business || {}) },
-            tutorial: { ...DEFAULT_STATE.tutorial, ...(parsed.tutorial || {}) },
-            stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) },
-            categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : [...DEFAULT_STATE.categories],
-          };
+          state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
           saveState();
           applyThemeAndBrand();
           populateBusinessForm();
@@ -2246,11 +2162,8 @@
           renderQRPanel();
           updateSettingsUI();
           showToast('Catálogo importado correctamente');
-        } catch (err) {
-          showToast('Error al leer el archivo JSON', 'error');
-        } finally {
-          event.target.value = '';
-        }
+        } catch (err) { showToast('Error al leer el archivo JSON', 'error'); }
+        finally { event.target.value = ''; }
       };
       reader.readAsText(file);
     }
@@ -2267,10 +2180,10 @@
       renderQRPanel();
       updateCartUI();
       updateSettingsUI();
-      showToast('Datos de demo restaurados');
+      showToast('Plantilla restaurada');
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       try {
         state.stats.visits = (state.stats.visits || 0) + 1;
         const todayKey = getTodayKey();
@@ -2283,7 +2196,19 @@
         renderCategoryPills();
         renderProductsGrid();
         updateCartUI();
+        updateSyncBadge();
         refreshIcons();
+
+        if (sb) {
+          const { data: { session } } = await sb.auth.getSession();
+          sbUser = session?.user || null;
+          if (sbUser) {
+            isAdminLoggedIn = true;
+            activeAdminUser = sbUser.email || '';
+          }
+          await loadSupabaseCatalogBySlugOrOwner();
+          trackSupabaseEvent('visit', null, 0);
+        }
       } catch (err) {
         console.error('Error al inicializar:', err);
       }
